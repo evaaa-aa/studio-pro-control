@@ -1,0 +1,4 @@
+# Built Windows programs are shared through Releases, not stored with the code
+*.exe
+# Zip packages are also shared through Releases
+*.zip

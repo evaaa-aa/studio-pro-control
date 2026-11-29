@@ -1,0 +1,209 @@
+<!DOCTYPE html> <!-- this is a web page -->
+<html lang="en"> <!-- page in English -->
+<head> <!-- page settings -->
+<meta charset="utf-8"> <!-- support all characters -->
+<meta name="viewport" content="width=device-width, initial-scale=1"> <!-- fit the window -->
+<link rel="icon" type="image/svg+xml" href="/logo.svg"> <!-- window icon -->
+<title>Studio Pro Control</title> <!-- window title -->
+<style> /* appearance rules */
+* { box-sizing: border-box; } /* sizes include borders */
+body { margin: 0; background: #0f1115; color: #f2f3f5; font: 14px "Segoe UI", sans-serif; } /* dark page */
+main { max-width: 440px; margin: 0 auto; padding: 18px; } /* narrow, like a phone */
+h1 { font-size: 20px; margin: 4px 0; } /* title */
+h2 { font-size: 15px; margin: 0 0 12px; } /* card headings */
+.small { color: #9aa0aa; font-size: 12px; } /* grey small text */
+.card { background: #1b1e25; border-radius: 16px; padding: 16px; margin-top: 12px; } /* rounded boxes */
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; } /* one line */
+.grid { display: grid; gap: 8px; } /* button grid */
+.three { grid-template-columns: repeat(3, 1fr); } /* three columns */
+.four { grid-template-columns: repeat(4, 1fr); } /* four columns */
+button, select, input { font: inherit; color: inherit; background: #2a2e37; border: 0; border-radius: 10px; padding: 10px 8px; } /* controls */
+button { cursor: pointer; } /* hand pointer */
+button:hover { filter: brightness(1.2); } /* highlight */
+button.active { background: #22b573; color: #06140d; font-weight: 600; } /* selected choice */
+:disabled { opacity: 0.45; cursor: default; } /* unavailable */
+select, input { width: 100%; } /* full width */
+.main-button { width: 100%; background: #22b573; color: #06140d; font-weight: 600; margin-top: 10px; } /* connect button */
+.battery { font-size: 34px; font-weight: 600; text-align: center; } /* big number */
+.switch { width: 48px; height: 26px; padding: 0; border-radius: 13px; position: relative; flex: none; } /* switch track */
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; } /* switch knob */
+.switch.active::after { left: 25px; } /* knob when on */
+#message { position: sticky; bottom: 10px; background: #5a2328; border-radius: 12px; padding: 12px; margin-top: 12px; } /* error box */
+[hidden] { display: none !important; } /* hide things */
+</style> <!-- end of appearance rules -->
+</head> <!-- end of page settings -->
+<body> <!-- visible content -->
+<main> <!-- centre column -->
+<div class="row"> <!-- top line -->
+<img src="/logo.svg" alt="" width="46" height="46"> <!-- logo -->
+<div style="flex:1"><h1>Studio Pro Control</h1><div class="small">Unofficial app, not made by UGREEN</div></div> <!-- title -->
+<button id="quit">Quit</button> <!-- close the program -->
+</div> <!-- end of top line -->
+<section id="start" class="card"> <!-- connection screen -->
+<h2>Connect your headphones</h2> <!-- heading -->
+<select id="devices" aria-label="Paired devices"></select> <!-- device list -->
+<button id="connect" class="main-button">Connect</button> <!-- connect -->
+<button id="reload" class="main-button">Reload device list</button> <!-- reload -->
+<p class="small">Only for the UGREEN Studio Pro. Pair it in Windows Bluetooth settings first. Connecting only reads settings.</p> <!-- guidance -->
+<details class="small"><summary>Advanced</summary><p>Bluetooth channel (normally 1)</p><input id="channel" type="number" min="1" max="30" value="1" aria-label="Channel"></details> <!-- channel -->
+</section> <!-- end of connection screen -->
+<div id="panel" hidden> <!-- control screen -->
+<section class="card"> <!-- headset card -->
+<div id="name" style="text-align:center"></div> <!-- device name -->
+<div class="battery" id="battery"></div> <!-- battery level -->
+<div class="small" style="text-align:center" id="firmware"></div> <!-- version -->
+<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px"><button id="refresh">Refresh</button><button id="disconnect">Disconnect</button></div> <!-- actions -->
+</section> <!-- end of headset card -->
+<section class="card"> <!-- noise card -->
+<h2>Noise control</h2> <!-- heading -->
+<div class="grid three"> <!-- main modes -->
+<button id="noise-on">Noise cancelling</button> <!-- cancelling -->
+<button data-key="anc" data-value="off">Off</button> <!-- off -->
+<button data-key="anc" data-value="ambient">Ambient</button> <!-- ambient -->
+</div> <!-- end of main modes -->
+<div class="grid four" id="levels" style="margin-top:8px"> <!-- strength choices -->
+<button data-key="anc" data-value="adaptive">Adaptive</button> <!-- adaptive -->
+<button data-key="anc" data-value="gentle">Gentle</button> <!-- gentle -->
+<button data-key="anc" data-value="general">General</button> <!-- general -->
+<button data-key="anc" data-value="ultra">Ultra</button> <!-- ultra -->
+</div> <!-- end of strength choices -->
+<div class="row"><span>Wind noise reduction</span><button class="switch" data-key="wind" aria-label="Wind noise reduction"></button></div> <!-- wind switch -->
+</section> <!-- end of noise card -->
+<section class="card"> <!-- sound card -->
+<h2>Equalizer</h2> <!-- heading -->
+<div class="grid four"> <!-- presets -->
+<button data-key="eq" data-value="classic">Classic</button> <!-- preset -->
+<button data-key="eq" data-value="jazz">Jazz</button> <!-- preset -->
+<button data-key="eq" data-value="electronic">Electro</button> <!-- preset -->
+<button data-key="eq" data-value="pop">Pop</button> <!-- preset -->
+<button data-key="eq" data-value="classical">Classical</button> <!-- preset -->
+<button data-key="eq" data-value="rock">Rock</button> <!-- preset -->
+<button data-key="eq" data-value="bass">Bass</button> <!-- preset -->
+<button data-key="eq" data-value="treble">Treble</button> <!-- preset -->
+</div> <!-- end of presets -->
+</section> <!-- end of sound card -->
+<section class="card"> <!-- features card -->
+<h2>Features</h2> <!-- heading -->
+<div class="row"><span>Game mode</span><button class="switch" data-key="game" aria-label="Game mode"></button></div> <!-- game switch -->
+<div class="row"><span>Spatial audio</span><button class="switch" data-key="spatial" aria-label="Spatial audio"></button></div> <!-- spatial switch -->
+<div class="row"><span>Dual device connection</span><button class="switch" data-key="dual" aria-label="Dual device connection"></button></div> <!-- dual switch -->
+</section> <!-- end of features card -->
+<section class="card"> <!-- more card -->
+<h2>More settings</h2> <!-- heading -->
+<div class="row"><label for="prompts">Prompt sounds</label></div> <!-- label -->
+<select id="prompts" data-key="prompts"><option value="" hidden>Unknown</option><option value="voice">Voice</option><option value="beeps">Beeps</option></select> <!-- prompts -->
+<div class="row"><label for="up">Hold volume up button</label></div> <!-- label -->
+<select id="up" data-key="volume-up-action"><option value="" hidden>Unknown</option><option value="none">Do nothing</option><option value="next">Next track</option><option value="previous">Previous track</option></select> <!-- up action -->
+<div class="row"><label for="down">Hold volume down button</label></div> <!-- label -->
+<select id="down" data-key="volume-down-action"><option value="" hidden>Unknown</option><option value="none">Do nothing</option><option value="next">Next track</option><option value="previous">Previous track</option></select> <!-- down action -->
+</section> <!-- end of more card -->
+</div> <!-- end of control screen -->
+<div id="message" role="alert" hidden></div> <!-- error messages -->
+</main> <!-- end of centre column -->
+<script> // page behaviour
+const key = location.hash.slice(1) || sessionStorageRead(); // secret key from the address
+let settings = {}; // latest values from the headphones
+let lastLevel = "adaptive"; // last noise cancelling strength used
+function sessionStorageRead() { // read a saved key after a reload
+  try { return sessionStorage.getItem("key") || ""; } catch (error) { return ""; } // safe read
+} // end of function
+try { sessionStorage.setItem("key", key); } catch (error) {} // keep the key for reloads
+function find(id) { return document.getElementById(id); } // shortcut to find an element
+function showMessage(text) { // show or hide the error box
+  find("message").textContent = text; // put in the text
+  find("message").hidden = text === ""; // hide when empty
+} // end of function
+function busy(isBusy) { // block clicks while working
+  const controls = document.querySelectorAll("button, select"); // every control
+  for (const control of controls) { control.disabled = isBusy; } // enable or disable
+  document.body.style.cursor = isBusy ? "wait" : ""; // waiting pointer
+} // end of function
+async function call(path, data) { // talk to the program
+  const options = { headers: { "X-Key": key } }; // include the key
+  if (data) { options.method = "POST"; options.body = JSON.stringify(data); } // include data
+  const response = await fetch(path, options); // send the request
+  if (!response.ok) { throw new Error("Request refused"); } // report refusal
+  return response.json(); // read the answer
+} // end of function
+function draw(view) { // update the screen
+  settings = view.settings || {}; // remember values
+  find("start").hidden = view.connected; // hide connect screen when connected
+  find("panel").hidden = !view.connected; // show controls when connected
+  find("name").textContent = view.name; // device name
+  find("battery").textContent = view.battery ? view.battery + "%" : "Battery unknown"; // battery
+  find("firmware").textContent = "Battery · Firmware " + view.firmware; // version
+  const anc = settings.anc; // current noise mode
+  const cancelling = ["adaptive", "gentle", "general", "ultra"].includes(anc); // is cancelling on?
+  if (cancelling) { lastLevel = anc; } // remember the strength
+  find("noise-on").classList.toggle("active", cancelling); // highlight cancelling
+  find("levels").hidden = !cancelling; // show strengths only when on
+  for (const button of document.querySelectorAll("button[data-key]")) { // every setting button
+    const current = settings[button.dataset.key]; // its current value
+    const wanted = button.dataset.value || "on"; // value meaning selected
+    button.classList.toggle("active", current === wanted); // highlight if selected
+    button.setAttribute("aria-pressed", current === wanted); // tell screen readers
+  } // end of loop
+  for (const list of document.querySelectorAll("select[data-key]")) { // every drop-down
+    list.value = settings[list.dataset.key] || ""; // show current value
+  } // end of loop
+  showMessage(view.error || ""); // show any error
+} // end of function
+async function run(task) { // run an action safely
+  busy(true); // block clicks
+  showMessage(""); // clear old errors
+  try { await task(); } catch (error) { showMessage("The program is not responding. Close this window and start it again."); } // handle failure
+  busy(false); // allow clicks
+  markUnknown(); // keep unsupported controls off
+} // end of function
+function markUnknown() { // disable settings the headset did not report
+  for (const control of document.querySelectorAll("[data-key]")) { // every setting control
+    if (!settings[control.dataset.key] && control.dataset.key !== "anc") { control.disabled = true; } // disable unknown
+  } // end of loop
+} // end of function
+function change(name, value) { // send one new setting
+  run(async function () { draw(await call("/api/set", { key: name, value: value })); }); // send and redraw
+} // end of function
+async function loadDevices() { // fill the device list
+  const answer = await call("/api/devices"); // ask for paired devices
+  const list = find("devices"); // the drop-down
+  list.replaceChildren(); // empty it
+  for (const item of answer.devices || []) { // each device
+    const option = new Option(item.name + "  (" + item.address + ")", item.address); // make an entry
+    option.dataset.name = item.name; // keep the name
+    list.add(option); // add it
+    if (/studio pro/i.test(item.name)) { option.selected = true; } // preselect the headphones
+  } // end of loop
+  if (list.length === 0) { list.add(new Option("No paired devices found", "")); } // empty notice
+  showMessage(answer.error || ""); // show any error
+} // end of function
+find("connect").onclick = function () { // connect clicked
+  const option = find("devices").selectedOptions[0]; // chosen device
+  if (!option || !option.value) { showMessage("Choose a paired device first."); return; } // nothing chosen
+  const name = option.dataset.name; // its name
+  if (!/studio pro/i.test(name) && !confirm("\"" + name + "\" does not look like a Studio Pro. Connect anyway?")) { return; } // warn
+  run(async function () { draw(await call("/api/connect", { address: option.value, name: name, channel: Number(find("channel").value) })); }); // connect
+}; // end of click action
+find("reload").onclick = function () { run(loadDevices); }; // reload list
+find("refresh").onclick = function () { run(async function () { draw(await call("/api/refresh", {})); }); }; // refresh values
+find("disconnect").onclick = function () { run(async function () { draw(await call("/api/disconnect", {})); }); }; // disconnect
+find("noise-on").onclick = function () { change("anc", lastLevel); }; // turn cancelling on
+find("quit").onclick = async function () { // quit clicked
+  try { await call("/api/quit", {}); } catch (error) {} // ask the program to stop
+  document.body.textContent = "Program closed. You can close this window."; // tell the user
+  window.close(); // try to close the window
+}; // end of click action
+for (const button of document.querySelectorAll("button[data-key]")) { // every setting button
+  button.onclick = function () { // when clicked
+    let value = button.dataset.value; // fixed choice
+    if (!value) { value = settings[button.dataset.key] === "on" ? "off" : "on"; } // switches flip
+    change(button.dataset.key, value); // send it
+  }; // end of click action
+} // end of loop
+for (const list of document.querySelectorAll("select[data-key]")) { // every drop-down
+  list.onchange = function () { change(list.dataset.key, list.value); }; // send new choice
+} // end of loop
+const watcher = new EventSource("/alive?key=" + key); // tells the program the window is open
+run(loadDevices); // fill the list at start
+</script> <!-- end of page behaviour -->
+</body> <!-- end of content -->
+</html> <!-- end of page -->
