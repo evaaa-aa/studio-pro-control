@@ -8,7 +8,7 @@ An unofficial Windows app for changing settings on **UGREEN Studio Pro** headpho
 
 > This project is not affiliated with or endorsed by UGREEN.
 
-> I just wanted a program to control some of the features of my headphones because apparently, it's impossible to make a PC port of a certain program, and it's only available on Android. This is completely AI-made. I'm not proud of it, but it really does the job. Wanted to share this slop, so here it is.
+> I just wanted a program to control some of the features of my headphones because apparently, it's impossible to make a PC port of a certain program. This is completely AI-made. I'm not proud of it, but it really does the job. Wanted to share this slop, so here it is.
 
 ![Screenshot with a simulated headset](screenshot.png)
 
