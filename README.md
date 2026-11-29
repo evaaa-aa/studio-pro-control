@@ -1,4 +1,4 @@
-<img src="docs/logo.png" alt="Studio Pro Control logo" width="128">
+<img src="logo.png" alt="Studio Pro Control logo" width="128">
 
 # Studio Pro Control
 
@@ -10,7 +10,7 @@ An unofficial Windows app for changing settings on **UGREEN Studio Pro** headpho
 >
 > **Experimental:** tested with a simulated headset only. Not yet tested on Windows with real headphones. Use at your own risk.
 
-![Screenshot with a simulated headset](docs/screenshot.png)
+![Screenshot with a simulated headset](screenshot.png)
 
 *Screenshot taken in a test version with a simulated headset.*
 
