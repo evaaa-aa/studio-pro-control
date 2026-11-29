@@ -34,7 +34,7 @@ Not included: custom equalizer, LDAC or codec selection, find headphones, reset 
 
 ## Download and use
 
-1. Open **Releases** on this page and download the Windows zip file.
+1. Open [**Releases**](https://github.com/evaaa-aa/studio-pro-control/releases) on this page and download the Windows zip file.
 2. Extract the zip file.
 3. Pair and connect the headphones in Windows Bluetooth settings.
 4. Close the UGREEN app on your phone, or turn off the phone's Bluetooth.
