@@ -23,6 +23,10 @@ An unofficial Windows app for changing settings on **UGREEN Studio Pro** headpho
 - Game mode, spatial audio and dual device connection
 - Voice or beep prompts
 - Volume button hold actions
+- Optional background mode with a tray icon
+- Tray quick controls: noise control, equalizer, game mode, connect and disconnect
+- Optional automatic connection to the headphones you used last
+- Optional start with Windows
 
 Not included: custom equalizer, LDAC or codec selection, find headphones, reset and firmware updates.
 
