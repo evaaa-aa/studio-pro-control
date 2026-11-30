@@ -23,6 +23,7 @@ button:hover { filter: brightness(1.2); } /* highlight */
 button.active { background: #22b573; color: #06140d; font-weight: 600; } /* selected choice */
 :disabled { opacity: 0.45; cursor: default; } /* unavailable */
 select, input { width: 100%; } /* full width */
+textarea { width: 100%; background: #2a2e37; color: inherit; border: 0; border-radius: 10px; padding: 8px; font: 12px monospace; } /* report box */
 .main-button { width: 100%; background: #22b573; color: #06140d; font-weight: 600; margin-top: 10px; } /* connect button */
 .battery { font-size: 34px; font-weight: 600; text-align: center; } /* big number */
 .switch { width: 48px; height: 26px; padding: 0; border-radius: 13px; position: relative; flex: none; } /* switch track */
@@ -98,6 +99,25 @@ select, input { width: 100%; } /* full width */
 <select id="down" data-key="volume-down-action"><option value="" hidden>Unknown</option><option value="none">Do nothing</option><option value="next">Next track</option><option value="previous">Previous track</option></select> <!-- down action -->
 </section> <!-- end of more card -->
 </div> <!-- end of control screen -->
+<section class="card"> <!-- LDAC card -->
+<h2>LDAC (Hi-Res audio)</h2> <!-- heading -->
+<p class="small">This app cannot switch LDAC yet. Turn it on in the UgreenAudio phone app, then forget the headphones and pair them again.</p> <!-- how to enable -->
+<p class="small">LDAC and dual device connection cannot both be on. Windows has no built-in LDAC, so PC audio also needs extra LDAC software or hardware.</p> <!-- limits -->
+<details class="small"><summary>Report to help add LDAC control</summary> <!-- diagnostics -->
+<p>Connect, then copy this text. It contains the firmware version and status bytes.</p> <!-- guidance -->
+<textarea id="report" rows="4" readonly aria-label="Status report"></textarea> <!-- report text -->
+</details> <!-- end of diagnostics -->
+</section> <!-- end of LDAC card -->
+<section class="card"> <!-- app card -->
+<h2>App</h2> <!-- heading -->
+<div class="row"><span>Keep running in background</span><button class="switch" data-option="background" aria-label="Keep running in background"></button></div> <!-- background switch -->
+<div class="row"><span>Connect automatically</span><button class="switch" data-option="autoconnect" aria-label="Connect automatically"></button></div> <!-- auto-connect switch -->
+<div class="row"><span>Start with Windows</span><button class="switch" data-option="startup" aria-label="Start with Windows"></button></div> <!-- startup switch -->
+<p class="small">Background: closing the window keeps the app next to the Windows clock. Right-click its icon for quick controls.</p> <!-- background help -->
+<p class="small">Connect automatically: uses the headphones you last connected here. Disconnect pauses it, which frees them for the phone app.</p> <!-- auto-connect help -->
+<p class="small">Start with Windows: starts quietly next to the clock when you sign in. Turn on background mode too if it should stay after you close the window.</p> <!-- startup help -->
+<p class="small">Version 0.2.0</p> <!-- version -->
+</section> <!-- end of app card -->
 <div id="message" role="alert" hidden></div> <!-- error messages -->
 </main> <!-- end of centre column -->
 <script> // page behaviour
@@ -125,7 +145,22 @@ async function call(path, data) { // talk to the program
   if (!response.ok) { throw new Error("Request refused"); } // report refusal
   return response.json(); // read the answer
 } // end of function
+let shown = ""; // summary of what is on screen
+let working = false; // true while a click is being handled
+function summary(view) { // the parts of the state that matter on screen
+  return JSON.stringify([view.connected, view.name, view.battery, view.settings, view.background, view.autoconnect, view.startup]); // as text
+} // end of function
+function drawOptions(view) { // update the app switches
+  for (const button of document.querySelectorAll("[data-option]")) { // each switch
+    const isOn = view[button.dataset.option] === true; // saved choice
+    button.classList.toggle("active", isOn); // highlight when on
+    button.setAttribute("aria-pressed", isOn); // tell screen readers
+  } // end of loop
+} // end of function
 function draw(view) { // update the screen
+  shown = summary(view); // remember what is shown
+  drawOptions(view); // show the saved choices
+  find("report").value = view.raw ? "Firmware " + view.firmware + "\nStatus " + view.raw : "Not connected"; // diagnostics
   settings = view.settings || {}; // remember values
   find("start").hidden = view.connected; // hide connect screen when connected
   find("panel").hidden = !view.connected; // show controls when connected
@@ -149,11 +184,13 @@ function draw(view) { // update the screen
   showMessage(view.error || ""); // show any error
 } // end of function
 async function run(task) { // run an action safely
+  working = true; // pause screen updates
   busy(true); // block clicks
   showMessage(""); // clear old errors
   try { await task(); } catch (error) { showMessage("The program is not responding. Close this window and start it again."); } // handle failure
   busy(false); // allow clicks
   markUnknown(); // keep unsupported controls off
+  working = false; // resume screen updates
 } // end of function
 function markUnknown() { // disable settings the headset did not report
   for (const control of document.querySelectorAll("[data-key]")) { // every setting control
@@ -187,6 +224,20 @@ find("reload").onclick = function () { run(loadDevices); }; // reload list
 find("refresh").onclick = function () { run(async function () { draw(await call("/api/refresh", {})); }); }; // refresh values
 find("disconnect").onclick = function () { run(async function () { draw(await call("/api/disconnect", {})); }); }; // disconnect
 find("noise-on").onclick = function () { change("anc", lastLevel); }; // turn cancelling on
+for (const button of document.querySelectorAll("[data-option]")) { // each app switch
+  button.onclick = function () { // when clicked
+    const wanted = button.getAttribute("aria-pressed") !== "true"; // the opposite position
+    run(async function () { draw(await call("/api/option", { key: button.dataset.option, enabled: wanted })); }); // save and redraw
+  }; // end of click action
+} // end of loop
+async function update() { // pick up changes made automatically or from the tray
+  if (working) { return; } // a click is being handled
+  try { // the program may have closed
+    const view = await call("/api/peek", {}); // latest state
+    if (!working && summary(view) !== shown) { draw(view); markUnknown(); } // redraw only when changed
+  } catch (error) {} // ignore, the next click will report problems
+} // end of function
+setInterval(update, 5000); // check every five seconds
 find("quit").onclick = async function () { // quit clicked
   try { await call("/api/quit", {}); } catch (error) {} // ask the program to stop
   document.body.textContent = "Program closed. You can close this window."; // tell the user
@@ -203,7 +254,12 @@ for (const list of document.querySelectorAll("select[data-key]")) { // every dro
   list.onchange = function () { change(list.dataset.key, list.value); }; // send new choice
 } // end of loop
 const watcher = new EventSource("/alive?key=" + key); // tells the program the window is open
-run(loadDevices); // fill the list at start
+run(async function () { // at start
+  const view = await call("/api/state", {}); // existing connection and saved choices
+  draw(view); // show them
+  await loadDevices(); // fill the device list
+  if (view.error) { showMessage(view.error); } // keep a connection error visible
+}); // end of start actions
 </script> <!-- end of page behaviour -->
 </body> <!-- end of content -->
 </html> <!-- end of page -->
